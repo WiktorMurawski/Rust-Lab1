@@ -4,12 +4,11 @@ use std::fs::File;
 use std::io::prelude::*;
 
 fn main() {
-    let mainloop = loop {
+    let mainloop = 'outer: loop {
         println!("Podaj liczbę");
 
         let mut input = String::new();
-        io::stdin().read_line(&mut input)
-            .expect("Failed to read line");
+        io::stdin().read_line(&mut input).expect("Failed to read line");
 
         let x: u64 = match input.trim().parse::<u64>(){
             Ok(v) => v,
@@ -30,12 +29,35 @@ fn main() {
         let collatz_arr = collatz_checker_array(powers_arr);
         save_bool_array_to_file(collatz_arr).expect("Błąd przy zapisie do pliku");
 
+        'inner: loop {
+            let (message, end) = read_tuple();
+            if end {
+                println!("Wychodzę z pętli zewnętrznej. Wiadomość: {}", message);
+                break 'outer false;
+            }
+            else {
+                break 'inner; 
+            }
+        }
+        
     };
 
     match mainloop{
         true => println!("true - pętla zakończona z powodu błędu"),
         false => println!("false - pętla zakończona z woli użytkownika"),
     }
+}
+
+fn read_tuple() -> (String, bool) {
+    let mut message = String::new();
+    let mut input = String::new();
+    println!("Podaj wiadomość");
+    io::stdin().read_line(&mut message).expect("Failed to read line");
+    println!("Czy zakończyć zewnętrzną pętlę? (y/n)");
+    io::stdin().read_line(&mut input).expect("Failed to read line");
+    let b = matches!(input.as_str().trim(), "y");
+    
+    (message, b)
 }
 
 fn save_bool_array_to_file(arr: [bool; 10]) -> std::io::Result<()> {
